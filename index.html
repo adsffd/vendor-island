@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>廠商島</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a friendly shared directory, clear enough for real business contacts
+   IDEA an illustrated expo island map where each vendor rents a lot and puts up a shopfront
+   PICTURE the island with four districts of lots; claimed lots become little shops in the vendor's colour
+   COLOUR deep sea teal ground band, sand island, district tints, coral for selection and actions
+   TYPE Huninn display + Noto Sans TC text
+   LAYOUT laptop: map 60% with profile panel beside it, directory below; phone: title, map, profile, directory */
+:root{color-scheme:light dark;--bg:light-dark(#f4fafb,#081c25);--panel:light-dark(#fff,#0f2a36);--ink:light-dark(#0b2a36,#e6f3f6);--mute:light-dark(#4d6a74,#9dbac3);--line:light-dark(#d3e5ea,#1f4656);--sea:#0b6f8c;--deep:#0a4a63;--coral:#ff6b4a;--sand:#f3e2b8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{background:var(--deep);color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.top h1{font-size:clamp(28px,4vw,40px)}
+.top p{margin:0;opacity:.8;font-size:14px;flex:1;min-width:12em}
+.search{flex:0 1 260px;height:44px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;padding:0 12px;font-size:16px}
+.search::placeholder{color:#ffffffaa}
+.btn{min-height:44px;border-radius:10px;border:0;padding:0 18px;background:var(--coral);color:#fff;font-weight:700}
+.btn.sec{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.warn{background:transparent;border:1.5px solid #c2402a;color:#c2402a}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.note{background:#ffe7c2;color:#5a3a00;padding:10px max(4vw,16px);font-size:14px;display:none}
+.note.show{display:block}
+main{max-width:1320px;margin:0 auto;padding:18px max(4vw,16px)}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.map{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(#138aa8,#0a4a63);aspect-ratio:960/600}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.lot{cursor:pointer}
+.lot:hover .face{filter:brightness(1.08)}
+.lot.dim{opacity:.25}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.prof{display:flex;flex-direction:column;gap:12px}
+.prof .head{display:flex;gap:14px;align-items:center}
+.badge{flex:none;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;color:#fff;font:28px Huninn,sans-serif}
+.prof h2{font-size:28px;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:14px}
+.chip{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:color-mix(in srgb,var(--sea) 14%,transparent);margin:2px 4px 2px 0}
+.chip.s{background:#ffe7c2;color:#5a3a00}
+.prof p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.contact{display:grid;grid-template-columns:4em minmax(0,1fr);gap:4px 10px;font-size:15px}
+.contact dt{color:var(--mute)}.contact dd{margin:0;overflow-wrap:anywhere}
+.contact a{color:var(--sea)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.empty{color:var(--mute)}
+.dir{margin-top:26px}
+.dir .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.dir h2{font-size:26px;margin-right:auto}
+.f{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:transparent;padding:0 14px}
+.f[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.item{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+.item:hover{border-color:var(--sea)}
+.item .badge{width:44px;height:44px;font-size:22px;border-radius:11px}
+.item b{display:block;overflow-wrap:anywhere}
+.item small{color:var(--mute);display:block;font-size:13.5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.modal{position:fixed;inset:0;background:#031820aa;display:none;place-items:center;padding:16px;z-index:9;overflow:auto}
+.modal.show{display:grid}
+.box{background:var(--panel);border-radius:18px;max-width:560px;width:100%;padding:22px;border-top:8px solid var(--coral)}
+.box h2{font-size:28px;margin-bottom:12px}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;font-weight:500;font-size:15px}
+label small{font-weight:400;color:var(--mute)}
+input,select,textarea{border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:40px;height:40px;border-radius:10px;border:3px solid transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.err{color:#c2402a;font-size:14px;min-height:1em}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}.search{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>廠商島</h1>
+  <p>每家廠商在島上認領一塊地,建立自己的檔案。點地圖上的店面看介紹。</p>
+  <input class="search" id="q" type="search" placeholder="搜尋廠商、產品…" aria-label="搜尋">
+  <button class="btn" id="mine">建立我的檔案</button>
+  <button class="btn sec" id="auth" style="color:#fff;border-color:#ffffff55">登入</button>
+</header>
+<div class="note" id="note"></div>
+<main>
+  <div class="stage">
+    <div>
+      <div class="map"><svg id="svg" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="廠商島地圖"></svg></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="card prof" id="prof" aria-live="polite"></aside>
+  </div>
+  <section class="dir">
+    <div class="bar"><h2>廠商名錄</h2><div class="row" id="filters"></div></div>
+    <div class="grid" id="list"></div>
+  </section>
+</main>
+<div class="modal" id="lm" role="dialog" aria-modal="true" aria-labelledby="lt"><div class="box">
+  <h2 id="lt">廠商登入</h2>
+  <form id="lform" novalidate>
+    <label for="lemail">Email<input id="lemail" type="email" autocomplete="email" required></label>
+    <p class="meta" style="margin:0">我們會寄一封登入連結到這個信箱,點連結就會回到本站並完成登入,不需要密碼。</p>
+    <div class="err" id="lerr"></div>
+    <div class="row"><button class="btn" type="submit" id="lsend">寄送登入連結</button><button class="btn sec" type="button" id="lcancel">取消</button></div>
+  </form>
+</div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box">
+  <h2 id="mt">我的廠商檔案</h2>
+  <form id="form" novalidate>
+    <label for="fname">廠商名稱 *<input id="fname" maxlength="40" required></label>
+    <div class="two">
+      <label for="fcat">類別<select id="fcat"></select></label>
+      <label for="fplot">地塊<select id="fplot"></select></label>
+    </div>
+    <label for="fdesc">簡介 <small>最多 300 字</small><textarea id="fdesc" maxlength="300"></textarea></label>
+    <label for="fitems">主要產品/服務 <small>用逗號分隔</small><input id="fitems" maxlength="120"></label>
+    <div class="two">
+      <label for="fphone">電話<input id="fphone" maxlength="30" inputmode="tel"></label>
+      <label for="femail">Email<input id="femail" maxlength="80" type="email"></label>
+    </div>
+    <label for="fweb">網站 <small>以 https:// 開頭</small><input id="fweb" maxlength="200" type="url" placeholder="https://"></label>
+    <div><div style="font-weight:500;font-size:15px;margin-bottom:4px">店面顏色</div><div class="sw" id="sw"></div></div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn" type="submit" id="save">儲存</button><button class="btn sec" type="button" id="cancel">取消</button></div>
+  </form>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const Z=[{k:'A',n:'美食灣',c:'#ff8a5b',x:150,y:205,cols:2,rows:3},{k:'B',n:'工藝丘',c:'#d4a23f',x:360,y:115,cols:3,rows:2},{k:'C',n:'科技港',c:'#3a8fd9',x:660,y:205,cols:2,rows:3},{k:'D',n:'生活市集',c:'#6fb34a',x:360,y:375,cols:3,rows:2}];
+const CATS=['餐飲','工藝設計','科技','生活服務','農產','其他'];
+const COLORS=['#e4572e','#f3a712','#29a36a','#2e86de','#8e5bd6','#d6457a','#1d3b4f'];
+const LOTS=[];Z.forEach(z=>{let i=1;for(let r=0;r<z.rows;r++)for(let c=0;c<z.cols;c++)LOTS.push({id:z.k+(i++),z,x:z.x+c*80,y:z.y+r*62})});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let V=[],sb=null,uid=null,canWrite=false,isAdmin=false,sel=null,cat='全部',color=COLORS[0],saving=false;
+const db=true;
+
+// vendors keyed by plot; earliest claim wins a contested plot
+function byPlot(){const m={};V.slice().sort((a,b)=>(a.created||0)-(b.created||0)).forEach(v=>{if(v.plot&&!m[v.plot])m[v.plot]=v});return m}
+const myV=()=>V.find(v=>v.id===uid);
+const match=v=>{const q=$('q').value.trim().toLowerCase();return(cat==='全部'||v.cat===cat)&&(!q||[v.name,v.desc,v.items,v.cat].join(' ').toLowerCase().includes(q))};
+
+function drawMap(){
+  const bp=byPlot();
+  let pts=[];for(let i=0;i<72;i++){const t=i/72*Math.PI*2,k=1+.035*Math.sin(t*5)+.02*Math.sin(t*9+1);pts.push(`${(480+445*k*Math.cos(t)).toFixed(1)},${(298+272*k*Math.sin(t)).toFixed(1)}`)}
+  let s=`<defs><g id="sh"><rect x="6" y="18" width="58" height="30" rx="3" class="face"/><rect x="6" y="18" width="16" height="30" rx="3" fill="#000" opacity=".12"/><rect x="28" y="30" width="14" height="18" fill="#fff" opacity=".85"/><rect x="46" y="27" width="12" height="9" fill="#fff" opacity=".7"/></g></defs>
+  ${[0,1,2].map(i=>`<path d="M${60+i*310} ${30+i*14} q12-6 24 0 q12-6 24 0" stroke="#bfe9f5" stroke-width="3" fill="none" opacity=".5"/>`).join('')}
+  <polygon points="${pts.join(' ')}" fill="#e8d199" transform="translate(0 10)" opacity=".7"/>
+  <polygon points="${pts.join(' ')}" fill="${'#f3e2b8'}"/>
+  <polygon points="${pts.map(p=>{const[a,b]=p.split(',');return`${(480+(a-480)*.93).toFixed(1)},${(298+(b-298)*.9).toFixed(1)}`}).join(' ')}" fill="#9fd07a"/>`;
+  Z.forEach(z=>{const w=z.cols*80+18,h=z.rows*62+42;s+=`<rect x="${z.x-14}" y="${z.y-32}" width="${w}" height="${h}" rx="18" fill="${z.c}" opacity=".28"/><text x="${z.x-2}" y="${z.y-10}" font-size="19" font-family="Huninn,sans-serif" fill="#0b2a36">${z.n}</text>`});
+  s+=`<circle cx="480" cy="300" r="34" fill="#cfe9f2" stroke="#fff" stroke-width="5"/><circle cx="480" cy="300" r="12" fill="#5ab8d6"/>`;
+  LOTS.forEach(l=>{const v=bp[l.id],on=sel===l.id,dim=v&&!match(v);
+    s+=`<g class="lot${dim?' dim':''}" data-lot="${l.id}" transform="translate(${l.x} ${l.y})" tabindex="0" role="button" aria-label="${esc(l.id+' '+(v?v.name:'空地'))}">`;
+    if(on)s+=`<rect x="-3" y="-3" width="76" height="58" rx="10" fill="none" stroke="#ff6b4a" stroke-width="5"/>`;
+    if(v){const c=COLORS.includes(v.color)?v.color:COLORS[0];
+      s+=`<ellipse cx="35" cy="49" rx="32" ry="4" fill="#000" opacity=".15"/><use href="#sh" fill="${c}"/><path d="M2 20 L10 6 H60 L68 20 Z" fill="${c}"/><path d="M2 20 L10 6 H24 L18 20 Z" fill="#fff" opacity=".35"/><text x="35" y="17" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">${esc([...String(v.name||'?')][0])}</text>`;
+    }else s+=`<rect x="4" y="6" width="62" height="42" rx="8" fill="#fff" fill-opacity=".45" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><text x="35" y="33" text-anchor="middle" font-size="15" fill="#3d5a63">${l.id}</text>`;
+    s+=`</g>`});
+  $('svg').innerHTML=s;
+}
+function badge(v,cls='badge'){const c=COLORS.includes(v.color)?v.color:COLORS[0];return `<span class="${cls}" style="background:${c}">${esc([...String(v.name||'?')][0])}</span>`}
+function prof(){
+  const bp=byPlot(),el=$('prof');
+  const lot=LOTS.find(l=>l.id===sel);
+  if(!lot){el.innerHTML=`<h2>歡迎上島</h2><p class="empty">點地圖上的店面看廠商介紹,或點虛線空地認領一塊地。</p><p class="meta">共 ${LOTS.length} 塊地,已進駐 ${Object.keys(bp).length} 家。</p>`;return}
+  const v=bp[lot.id];
+  if(!v){const m=myV();
+    el.innerHTML=`<h2>${lot.z.n} ${lot.id}</h2><p class="empty">這塊地還空著。</p>${!sb?'<p class="meta">網站尚未設定資料庫(見 README)。</p>':uid?`<button class="btn" id="claim">${m?'把我的店搬到這裡':'在這裡建立檔案'}</button>`:'<button class="btn" id="claim">登入後認領這塊地</button>'}`;
+    const b=$('claim');if(b)b.onclick=()=>uid?openForm(lot.id):openLogin();return}
+  const items=String(v.items||'').split(/[,,、]/).map(x=>x.trim()).filter(Boolean);
+  const web=/^https:\/\//.test(v.web||'')?v.web:'';
+  el.innerHTML=`<div class="head">${badge(v)}<div><h2>${esc(v.name)}</h2><div class="meta">${esc(lot.z.n)} · ${lot.id} · ${esc(v.cat||'其他')}</div></div></div>
+  ${v.sample?'<span class="chip s">範例資料</span>':''}
+  ${v.desc?`<p>${esc(v.desc)}</p>`:'<p class="empty">尚未填寫簡介。</p>'}
+  ${items.length?`<div>${items.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>`:''}
+  <dl class="contact">${v.phone?`<dt>電話</dt><dd>${esc(v.phone)}</dd>`:''}${v.email?`<dt>Email</dt><dd>${esc(v.email)}</dd>`:''}${web?`<dt>網站</dt><dd><a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https:\/\//,''))}</a></dd>`:''}</dl>
+  <div class="meta">更新於 ${v.updated?new Date(v.updated).toLocaleDateString('zh-TW'):'—'}</div>
+  <div class="row">${v.id===uid?'<button class="btn" id="edit">編輯我的檔案</button>':''}${(v.id===uid||isAdmin)?'<button class="btn warn" id="del">刪除</button>':''}</div>`;
+  const e=$('edit');if(e)e.onclick=()=>openForm();
+  const d=$('del');if(d)d.onclick=()=>delV(v,d);
+}
+function list(){
+  const bp=byPlot(),plotOf={};Object.entries(bp).forEach(([p,v])=>plotOf[v.id]=p);
+  const vs=V.filter(match).sort((a,b)=>String(plotOf[a.id]||'Z9').localeCompare(String(plotOf[b.id]||'Z9')));
+  $('filters').innerHTML=['全部',...CATS].map(c=>`<button class="f" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
+  $('list').innerHTML=vs.length?vs.map(v=>`<button class="item" data-v="${esc(v.id)}">${badge(v)}<span><b>${esc(v.name)}</b><small>${plotOf[v.id]?plotOf[v.id]+' · ':'待安排地塊 · '}${esc(v.cat||'其他')}${v.desc?' · '+esc(v.desc):''}</small></span></button>`).join(''):`<p class="empty">${V.length?'沒有符合條件的廠商。':db?'島上還沒有廠商,成為第一家吧。':'正在載入名錄…'}</p>`;
+  const m=myV();$('mine').textContent=m?'編輯我的檔案':'建立我的檔案';$('mine').disabled=!sb;$('auth').textContent=uid?'登出':'登入';$('auth').hidden=!sb;
+  const leg=Z.map(z=>`<span><i style="background:${z.c}"></i>${z.n}</span>`).join('');$('legend').innerHTML=leg+`<span>虛線框是空地</span>`;
+}
+function render(){drawMap();prof();list()}
+
+function openForm(plot){
+  const m=myV()||{},bp=byPlot();
+  $('fname').value=m.name||'';$('fdesc').value=m.desc||'';$('fitems').value=m.items||'';$('fphone').value=m.phone||'';$('femail').value=m.email||'';$('fweb').value=m.web||'';
+  $('fcat').innerHTML=CATS.map(c=>`<option${c===(m.cat||CATS[0])?' selected':''}>${c}</option>`).join('');
+  const want=plot||m.plot||(LOTS.find(l=>!bp[l.id])||{}).id;
+  $('fplot').innerHTML=LOTS.filter(l=>!bp[l.id]||bp[l.id].id===uid||l.id===want).map(l=>`<option value="${l.id}"${l.id===want?' selected':''}>${l.id} · ${l.z.n}</option>`).join('');
+  color=COLORS.includes(m.color)?m.color:COLORS[V.length%COLORS.length];swatch();
+  $('err').textContent='';$('modal').classList.add('show');$('fname').focus();
+}
+function swatch(){$('sw').innerHTML=COLORS.map(c=>`<button type="button" data-col="${c}" style="background:${c}" aria-label="顏色 ${c}" aria-pressed="${c===color}"></button>`).join('')}
+function closeForm(){$('modal').classList.remove('show')}
+async function saveForm(e){
+  e.preventDefault();if(saving)return;
+  const f={name:$('fname').value.trim(),cat:$('fcat').value,plot:$('fplot').value,desc:$('fdesc').value.trim(),items:$('fitems').value.trim(),phone:$('fphone').value.trim(),email:$('femail').value.trim(),web:$('fweb').value.trim(),color};
+  if(!f.name)return $('err').textContent='請填寫廠商名稱。';
+  if(f.web&&!/^https:\/\/[^\s]+\.[^\s]+/.test(f.web))return $('err').textContent='網站需以 https:// 開頭。';
+  if(f.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email))return $('err').textContent='Email 格式不正確。';
+  const bp=byPlot();if(bp[f.plot]&&bp[f.plot].id!==uid)return $('err').textContent='這塊地剛被別人認領了,請換一塊。';
+  saving=true;$('save').disabled=true;$('save').textContent='儲存中…';
+  try{
+    const row={id:uid,name:f.name,cat:f.cat,plot:f.plot,descr:f.desc,items:f.items,phone:f.phone,email:f.email,web:f.web,color:f.color,updated_at:new Date().toISOString()};
+    const {error}=await sb.from('vendors').upsert(row);
+    if(error)throw error;
+    sel=f.plot;closeForm();await reload();
+  }catch(err){$('err').textContent=err?.code==='23505'?'這塊地剛被別人認領了,請換一塊。':'儲存失敗:'+(err?.message||'請稍後再試')}
+  finally{saving=false;$('save').disabled=false;$('save').textContent='儲存'}
+}
+let pendingDel=null;
+async function delV(v,btn){
+  if(pendingDel!==v.id){pendingDel=v.id;btn.textContent='再按一次確認刪除';setTimeout(()=>{if(pendingDel===v.id){pendingDel=null;btn.textContent='刪除'}},4000);return}
+  pendingDel=null;btn.disabled=true;
+  const {error}=await sb.from('vendors').delete().eq('id',v.id);if(error){btn.disabled=false;btn.textContent='刪除失敗'}else{if(sel&&!byPlot()[sel])sel=null;await reload()}
+}
+function note(t){$('note').textContent=t;$('note').classList.toggle('show',!!t)}
+
+$('svg').addEventListener('click',e=>{const g=e.target.closest('.lot');if(!g)return;sel=g.dataset.lot;render()});
+$('svg').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.lot');if(!g)return;e.preventDefault();sel=g.dataset.lot;render();$('svg').querySelector(`[data-lot="${sel}"]`)?.focus()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const p=Object.entries(byPlot()).find(([k,v])=>v.id===b.dataset.v);if(p){sel=p[0];render();$('prof').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('.f');if(!b)return;cat=b.dataset.c;render()});
+$('q').addEventListener('input',render);
+$('mine').addEventListener('click',()=>uid?openForm():openLogin());
+$('cancel').addEventListener('click',closeForm);
+$('form').addEventListener('submit',saveForm);
+$('sw').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;color=b.dataset.col;swatch()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();$('lm').classList.remove('show')}});
+render();
+
+function openLogin(){$('lerr').textContent='';$('lm').classList.add('show');$('lemail').focus()}
+$('lcancel').addEventListener('click',()=>$('lm').classList.remove('show'));
+$('lform').addEventListener('submit',async e=>{
+  e.preventDefault();const em=$('lemail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return $('lerr').textContent='請輸入正確的 Email。';
+  $('lsend').disabled=true;
+  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+  $('lsend').disabled=false;
+  $('lerr').textContent=error?'寄送失敗:'+error.message:'已寄出,請到信箱點登入連結(可能在垃圾郵件匣)。';
+});
+$('auth').addEventListener('click',async()=>{if(uid){await sb.auth.signOut()}else openLogin()});
+const toV=r=>({id:r.id,name:r.name,cat:r.cat,plot:r.plot,desc:r.descr,items:r.items,phone:r.phone,email:r.email,web:r.web,color:r.color,sample:r.sample,created:Date.parse(r.created_at)||0,updated:Date.parse(r.updated_at)||0});
+async function reload(){
+  const {data,error}=await sb.from('vendors').select('*');
+  if(error){note('名錄載入失敗:'+error.message);return}
+  note('');V=data.map(toV);
+  if(!sel){const first=Object.keys(byPlot()).sort()[0];if(first)sel=first}
+  render();
+}
+async function setUser(session){
+  uid=session?.user?.id||null;isAdmin=false;
+  if(uid){const {data}=await sb.from('admins').select('user_id').eq('user_id',uid).maybeSingle();isAdmin=!!data;$('lm').classList.remove('show')}
+  render();
+}
+(async()=>{
+  const C=window.ISLAND_CONFIG||{};
+  if(!window.supabase||!C.supabaseUrl||!C.supabaseAnonKey||C.supabaseUrl.includes('YOUR-')){note('尚未設定 Supabase:請依 README 填好 config.js。目前只能瀏覽空白地圖。');render();return}
+  sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
+  const {data:{session}}=await sb.auth.getSession();await setUser(session);
+  sb.auth.onAuthStateChange((_e,s)=>{if((s?.user?.id||null)!==uid)setUser(s)});
+  await reload();
+  sb.channel('vendors').on('postgres_changes',{event:'*',schema:'public',table:'vendors'},()=>reload()).subscribe();
+})();
+}
+</script>
+</body>
+</html>
