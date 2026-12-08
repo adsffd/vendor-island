@@ -58,6 +58,7 @@ insert into public.admins (user_id) values ('貼上你的-User-UID');
 ## 常見問題
 
 - **頁面顯示「尚未設定 Supabase」**:`config.js` 還沒填,或上傳的版本不是填好的那份。
+- **出現「permission denied for table vendors」**:舊版 schema.sql 少了授權,到 SQL Editor 執行 schema.sql 裡以 `grant` 開頭的四行。
 - **點了登入連結卻回到 localhost 或錯誤頁**:檢查第三步的 Site URL 與 Redirect URLs。
 - **想改分區、地塊數量或類別**:在 `index.html` 裡找 `const Z=`(分區與地塊排列)和 `const CATS=`(類別)。
 - **也可以放在 Cloudflare Pages 或 Netlify**:直接上傳整個資料夾即可,第三步的網址換成新網址。

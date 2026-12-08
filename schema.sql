@@ -44,5 +44,11 @@ create policy "vendors delete own or admin" on public.vendors
 create policy "admins read self" on public.admins
   for select to authenticated using (user_id = auth.uid());
 
+-- 新版 Supabase 不會自動開放新資料表給網站,需明確授權
+grant usage on schema public to anon, authenticated;
+grant select on public.vendors to anon, authenticated;
+grant insert, update, delete on public.vendors to authenticated;
+grant select on public.admins to authenticated;
+
 -- 讓地圖即時更新
 alter publication supabase_realtime add table public.vendors;
